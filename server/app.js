@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { authRoutes, userRoutes } from './routes/auth.js';
 import { apiRoutes } from './routes/api.js';
+import { initializeDatabase } from './config/db.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -13,6 +14,16 @@ app.disable('x-powered-by');
 const clientOrigin = new URL(process.env.CLIENT_URL || 'http://localhost:5173').origin;
 app.use('/api', cors({ origin: clientOrigin, credentials: true }));
 app.use('/api', express.json({ limit: '200kb' }), cookieParser());
+
+app.use('/api', async (req, res, next) => {
+  try {
+    await initializeDatabase();
+  } catch (error) {
+    console.error('EcoBridge database initialization failed:', error.name);
+    return res.status(503).json({ success: false, message: 'The database is unavailable. Please try again later.' });
+  }
+  next();
+});
 
 app.get('/api/health', (req, res) => {
   res.json({ success: true, data: { status: 'ok', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' } });
@@ -40,6 +51,8 @@ const clientBuild = fileURLToPath(new URL('../client/dist/', import.meta.url));
 if (existsSync(clientBuild)) {
   app.use(express.static(clientBuild));
   app.get('/{*path}', (req, res) => res.sendFile('index.html', { root: clientBuild }));
+} else {
+  app.get('/', (req, res) => res.send('hello ewaste backend is running'));
 }
 
 app.use((err, req, res, next) => {
@@ -52,3 +65,5 @@ app.use((err, req, res, next) => {
   }[errorStatus] || (err.code === 'LIMIT_FILE_SIZE' ? 'Each file must be 5 MB or smaller.' : err.message);
   return res.status(errorStatus).json({ success: false, message });
 });
+
+export default app;
