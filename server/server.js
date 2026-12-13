@@ -3,6 +3,10 @@ import { app } from './app.js';
 import { connectDB } from './config/db.js';
 import mongoose from 'mongoose';
 
+app.get("/",(req,res)=>{
+  res.send("hello ewaste backend is running")
+})
+
 try {
   const connected = await connectDB();
   if (!connected) console.log('MONGODB_URI is unset. Database features are unavailable.');

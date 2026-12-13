@@ -5,3 +5,5 @@ dist/
 !.env.example
 *.log
 .local/
+
+atlas-credentials (1).env
