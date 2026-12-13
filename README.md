@@ -58,6 +58,8 @@ npm start
 
 Set `CLIENT_URL` to the origin serving the build. Express serves `client/dist` and the API. When using production mode, serve the configured origin over HTTPS so browsers send the secure cookie. Use the same site for frontend and backend when possible because browser policies can block cookies in cross-site deployments. Vite proxies `/api` to port 5000 in development and preview. Adjust `client/vite.config.js` or the frontend API URL if using another API port.
 
+For the separate Vercel frontend project, set its root directory to `client`. The build command in `client/vercel.json` uses the frontend's own `/api` URL, and the rewrite forwards those requests to the EcoBridge backend. This lets the browser use the session cookie on the frontend domain. Set the backend's `CLIENT_URL` to that frontend's public HTTPS origin. If you change the backend domain, update the rewrite destination.
+
 ## Demo database
 
 Run the seed explicitly against an empty development database after configuring `server/.env`.
